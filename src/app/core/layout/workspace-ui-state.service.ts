@@ -9,6 +9,8 @@ export class WorkspaceUiState {
   readonly period = signal(30);
   readonly showDemoNotice = signal(true);
   readonly showNotifications = signal(false);
+  readonly showHelpGuide = signal(false);
+  readonly showAccessibilityMenu = signal(false);
   readonly showMovementForm = signal(false);
   readonly showMedicineForm = signal(false);
   readonly forecastLoading = signal(false);

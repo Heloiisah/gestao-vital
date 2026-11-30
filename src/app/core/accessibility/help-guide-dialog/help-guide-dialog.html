@@ -1,0 +1,18 @@
+<div class="guide-backdrop" (click)="closed.emit()">
+  <section class="guide-dialog" role="dialog" aria-modal="true" aria-labelledby="help-guide-title" aria-describedby="help-guide-description" tabindex="-1" appModalA11y (modalEscape)="closed.emit()" (click)="$event.stopPropagation()">
+    <header class="guide-header">
+      <div><span class="guide-kicker">GUIA DO SISTEMA</span><h2 id="help-guide-title">{{ currentStep().title }}</h2></div>
+      <button type="button" class="guide-close" aria-label="Fechar guia" (click)="closed.emit()">×</button>
+    </header>
+    <div class="guide-progress" role="progressbar" [attr.aria-valuenow]="stepIndex() + 1" [attr.aria-valuemin]="1" [attr.aria-valuemax]="steps.length" [attr.aria-label]="'Etapa ' + (stepIndex() + 1) + ' de ' + steps.length"><span [style.width.%]="((stepIndex() + 1) / steps.length) * 100"></span></div>
+    <div class="guide-body" aria-live="polite">
+      <p class="guide-step-count">Etapa {{ stepIndex() + 1 }} de {{ steps.length }}</p>
+      <p id="help-guide-description" class="guide-description">{{ currentStep().description }}</p>
+      <ul><li *ngFor="let detail of currentStep().details">{{ detail }}</li></ul>
+    </div>
+    <footer class="guide-footer">
+      <button type="button" class="guide-secondary" [disabled]="stepIndex() === 0" (click)="previous()">Voltar</button>
+      <button type="button" class="guide-primary" (click)="next()">{{ stepIndex() === steps.length - 1 ? 'Concluir' : 'Próximo' }}</button>
+    </footer>
+  </section>
+</div>

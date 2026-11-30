@@ -1,0 +1,48 @@
+<section class="accessibility-panel" role="dialog" aria-modal="false" aria-labelledby="accessibility-title" (keydown.escape)="closed.emit()">
+  <header class="accessibility-heading">
+    <div><span class="accessibility-symbol"><svg lucideAccessibility aria-hidden="true"></svg></span><h2 id="accessibility-title">Acessibilidade</h2></div>
+    <button type="button" class="accessibility-close" aria-label="Fechar opções de acessibilidade" (click)="closed.emit()">×</button>
+  </header>
+
+  <div class="accessibility-content">
+    <section class="accessibility-section" aria-labelledby="font-size-title">
+      <h3 id="font-size-title">Tamanho da fonte</h3>
+      <div class="font-size-options" role="group" aria-labelledby="font-size-title">
+        <button type="button" [attr.aria-pressed]="preferences.fontScale() === 90" aria-label="Fonte menor, 90 por cento" (click)="preferences.setFontScale(90)">A−</button>
+        <button type="button" [attr.aria-pressed]="preferences.fontScale() === 100" aria-label="Fonte padrão, 100 por cento" (click)="preferences.setFontScale(100)">A</button>
+        <button type="button" [attr.aria-pressed]="preferences.fontScale() === 120" aria-label="Fonte maior, 120 por cento" (click)="preferences.setFontScale(120)">A+</button>
+      </div>
+    </section>
+
+    <section class="accessibility-section" aria-labelledby="contrast-title">
+      <h3 id="contrast-title">Contraste</h3>
+      <div class="contrast-options" role="group" aria-labelledby="contrast-title">
+        <button type="button" class="contrast-sample normal" [attr.aria-pressed]="preferences.contrastLevel() === 'standard'" aria-label="Contraste padrão" (click)="preferences.setContrastLevel('standard')">Aa</button>
+        <button type="button" class="contrast-sample strong" [attr.aria-pressed]="preferences.contrastLevel() === 'high'" aria-label="Contraste reforçado" (click)="preferences.setContrastLevel('high')">Aa</button>
+        <button type="button" class="contrast-sample maximum" [attr.aria-pressed]="preferences.contrastLevel() === 'maximum'" aria-label="Contraste máximo" (click)="preferences.setContrastLevel('maximum')">Aa</button>
+      </div>
+    </section>
+
+    <fieldset class="accessibility-section display-modes">
+      <legend>Modo de exibição</legend>
+      <div class="display-options">
+        <button type="button" [attr.aria-pressed]="preferences.displayMode() === 'light'" (click)="preferences.setDisplayMode('light')"><span aria-hidden="true">☼</span>Claro</button>
+        <button type="button" [attr.aria-pressed]="preferences.displayMode() === 'dark'" (click)="preferences.setDisplayMode('dark')"><span aria-hidden="true">☾</span>Escuro</button>
+        <button type="button" [attr.aria-pressed]="preferences.displayMode() === 'high-contrast'" (click)="preferences.setDisplayMode('high-contrast')"><span aria-hidden="true">◐</span>Alto contraste</button>
+      </div>
+    </fieldset>
+
+    <div class="accessibility-toggles">
+      <label class="accessibility-toggle"><span>Reduzir animações</span><input type="checkbox" [checked]="preferences.reducedMotion()" (change)="preferences.setReducedMotion($any($event.target).checked)"><i aria-hidden="true"></i></label>
+      <label class="accessibility-toggle"><span>Destacar links</span><input type="checkbox" [checked]="preferences.underlineLinks()" (change)="preferences.setUnderlineLinks($any($event.target).checked)"><i aria-hidden="true"></i></label>
+    </div>
+
+    <div class="accessibility-read-aloud">
+      <span>Leitura em voz alta</span>
+      <button type="button" [attr.aria-pressed]="preferences.speaking()" [attr.aria-label]="preferences.speaking() ? 'Interromper leitura em voz alta' : 'Ler o conteúdo principal em voz alta'" (click)="toggleReadAloud()"><span aria-hidden="true">{{ preferences.speaking() ? '■' : '▶' }}</span></button>
+    </div>
+    @if (message()) { <p class="accessibility-message" role="status" aria-live="polite">{{ message() }}</p> }
+  </div>
+
+  <footer class="accessibility-footer"><button type="button" (click)="reset()"><span aria-hidden="true">↻</span> Restaurar padrão</button></footer>
+</section>

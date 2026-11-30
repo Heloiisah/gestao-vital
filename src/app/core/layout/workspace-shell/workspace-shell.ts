@@ -4,7 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } fro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import {
-  LucideArrowDownToLine, LucideArrowRight, LucideArrowUpFromLine, LucideBell,
+  LucideAccessibility, LucideArrowDownToLine, LucideArrowRight, LucideArrowUpFromLine, LucideBell,
   LucideBoxes, LucideBuildingComplex, LucideCalendarDays, LucideChartColumnIncreasing,
   LucideChartNoAxesCombined, LucideCheck, LucideChevronDown, LucideCircleHelp,
   LucideFileText, LucideHeartPulse, LucideLayoutDashboard, LucidePackage, LucidePill,
@@ -18,13 +18,16 @@ import { MedicineDialogComponent } from '../../../features/inventory/ui/medicine
 import { MovementDialogComponent } from '../../../features/inventory/ui/movement-dialog/movement-dialog';
 import { PageSkeleton } from '../../../shared/ui/page-skeleton/page-skeleton';
 import { WorkspaceRepository } from '../../workspace/application/workspace.repository';
+import { AccessibilityMenu } from '../../accessibility/accessibility-menu/accessibility-menu';
+import { AccessibilityPreferences } from '../../accessibility/accessibility-preferences.service';
+import { HelpGuideDialog } from '../../accessibility/help-guide-dialog/help-guide-dialog';
 
 type PageKey = 'dashboard' | 'medicamentos' | 'estoque' | 'movimentacoes' | 'previsoes' | 'relatorios' | 'acessos';
 type NavGroupKey = 'cadastros' | 'estoque' | 'consumo';
 
 @Component({
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, MedicineDialogComponent, MovementDialogComponent, PageSkeleton,
-    LucideArrowDownToLine, LucideArrowRight, LucideArrowUpFromLine, LucideBell, LucideBoxes, LucideBuildingComplex,
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, MedicineDialogComponent, MovementDialogComponent, PageSkeleton, AccessibilityMenu, HelpGuideDialog,
+    LucideAccessibility, LucideArrowDownToLine, LucideArrowRight, LucideArrowUpFromLine, LucideBell, LucideBoxes, LucideBuildingComplex,
     LucideCalendarDays, LucideChartColumnIncreasing, LucideChartNoAxesCombined, LucideCheck, LucideChevronDown,
     LucideCircleHelp, LucideFileText, LucideHeartPulse, LucideLayoutDashboard, LucidePackage, LucidePill,
     LucidePlus, LucideSearch, LucideSettings, LucideUserRound, LucideUsers],
@@ -38,6 +41,7 @@ export class WorkspaceShell {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   protected readonly ui = inject(WorkspaceUiState);
+  protected readonly accessibility = inject(AccessibilityPreferences);
   protected readonly user = this.auth.user;
   protected readonly demoMode = this.auth.isDemo;
   protected readonly dataLoading = signal(false);

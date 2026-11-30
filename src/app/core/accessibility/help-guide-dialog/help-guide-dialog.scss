@@ -1,0 +1,20 @@
+:host { position: fixed; inset: 0; z-index: 80; }
+.guide-backdrop { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: #14263d80; }
+.guide-dialog { width: min(480px, 100%); overflow: hidden; border: 1px solid #e4dced; border-radius: 12px; color: #342553; background: #fff; box-shadow: 0 22px 70px #101c2d45; }
+.guide-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 24px 17px; }
+.guide-kicker { color: #7451a0; font-size: calc(10px * var(--a11y-font-scale, 1)); font-weight: 750; letter-spacing: 1px; }
+.guide-header h2 { margin: 7px 0 0; color: #30204d; font-size: calc(21px * var(--a11y-font-scale, 1)); }
+.guide-close { width: 34px; height: 34px; border: 0; border-radius: 6px; color: #594476; background: #f4eff9; font-size: calc(23px * var(--a11y-font-scale, 1)); cursor: pointer; }
+.guide-progress { height: 4px; background: #eee7f6; }.guide-progress span { height: 100%; display: block; background: #7448b1; transition: width .2s ease; }
+.guide-body { min-height: 210px; padding: 22px 24px; }
+.guide-step-count { margin: 0 0 9px; color: #7959a4; font-size: calc(11px * var(--a11y-font-scale, 1)); font-weight: 700; }
+.guide-description { margin: 0; color: #392b50; font-size: calc(15px * var(--a11y-font-scale, 1)); line-height: 1.55; }
+.guide-body ul { display: grid; gap: 10px; margin: 17px 0 0; padding-left: 20px; color: #5f536f; font-size: calc(13px * var(--a11y-font-scale, 1)); line-height: 1.5; }
+.guide-body li::marker { color: #8156b6; }
+.guide-footer { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #eee8f4; padding: 15px 24px; }
+.guide-footer button { min-height: 38px; border: 1px solid #e4dced; border-radius: 7px; padding: 0 16px; font: inherit; font-size: calc(13px * var(--a11y-font-scale, 1)); font-weight: 650; cursor: pointer; }
+.guide-secondary { color: #61467f; background: white; }.guide-secondary:disabled { opacity: .45; cursor: default; }
+.guide-primary { margin-left: auto; border-color: #7448b1 !important; color: white; background: #7448b1; }
+.guide-dialog button:focus-visible { outline: 3px solid #a982d3; outline-offset: 2px; }
+@media (max-width: 520px) { .guide-header { padding: 18px 18px 14px; }.guide-body { padding: 18px; }.guide-footer { padding: 13px 18px; }.guide-header h2 { font-size: calc(19px * var(--a11y-font-scale, 1)); } }
+@media (prefers-reduced-motion: reduce) { .guide-progress span { transition: none; } }
