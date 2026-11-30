@@ -26,7 +26,7 @@ app-dashboard-page,app-medicines-page,app-stock-page,app-movements-page,app-fore
 .nav-caption { margin: 4px 12px 10px; color: #8396ac; font-size: 10px; font-weight: 700; letter-spacing: 1.25px; }
 .nav-list { display: grid; gap: 3px; overflow-y: auto; scrollbar-width: thin; }
 .nav-submenu { display: contents; }
-.nav-submenu { display: contents; }
+.nav-submenu[hidden] { display: none !important; }
 .nav-link { min-height: 43px; display: flex; align-items: center; gap: 11px; border: 0; border-radius: 7px; padding: 0 11px; color: #c1ccda; background: transparent; text-align: left; text-decoration: none; font: inherit; font-size: 12px; cursor: pointer; transition: color .16s, background .16s; }
 .nav-link:hover { color: #fff; background: #203852; }
 .nav-link.active { color: #fff; background: #28445e; box-shadow: inset 3px 0 #8ed4ba; }
@@ -70,7 +70,7 @@ app-dashboard-page,app-medicines-page,app-stock-page,app-movements-page,app-fore
 .text-button,.link-button,.forecast-link { border: 0; padding: 0; color: #3c6595; background: transparent; font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; }
 .text-button { margin-top: 8px; }
 .top-divider { height: 27px; border-left: 1px solid #e4e8ec; }
-.profile { display: flex; align-items: center; gap: 9px; border: 0; padding: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.profile { display: flex; align-items: center; gap: 9px; border: 0; padding: 0; color: inherit; background: transparent; text-align: left; text-decoration: none; cursor: pointer; }
 .avatar { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #365475; background: #e5edf2; font-size: 10px; font-weight: 700; }
 .profile-copy strong,.profile-copy small { display: block; }
 .profile-copy strong { color: #263a50; font-size: 10px; font-weight: 650; }
