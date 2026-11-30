@@ -20,6 +20,7 @@ import { PageSkeleton } from '../../../shared/ui/page-skeleton/page-skeleton';
 import { WorkspaceRepository } from '../../workspace/application/workspace.repository';
 
 type PageKey = 'dashboard' | 'medicamentos' | 'estoque' | 'movimentacoes' | 'previsoes' | 'relatorios' | 'acessos';
+type NavGroupKey = 'cadastros' | 'estoque' | 'consumo';
 
 @Component({
   imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, MedicineDialogComponent, MovementDialogComponent, PageSkeleton,
@@ -40,6 +41,7 @@ export class WorkspaceShell {
   protected readonly user = this.auth.user;
   protected readonly demoMode = this.auth.isDemo;
   protected readonly dataLoading = signal(false);
+  protected readonly expandedNavGroups = signal<Record<NavGroupKey, boolean>>({ cadastros: true, estoque: true, consumo: true });
   private readonly routePath = signal(this.router.url);
   protected readonly activePage = computed(() => (this.routePath().split(/[/?#]/).filter(Boolean).at(-1) ?? 'dashboard') as PageKey);
   protected readonly pageTitle = computed(() => ({ dashboard: 'Dashboard', medicamentos: 'Medicamentos', estoque: 'Lotes e estoque', movimentacoes: 'Movimentações', previsoes: 'Consumo e previsões', relatorios: 'Relatórios', acessos: 'Pessoas e acessos' } as Record<PageKey, string>)[this.activePage()] ?? 'Dashboard');
@@ -53,12 +55,16 @@ export class WorkspaceShell {
         this.routePath.set(event.urlAfterRedirects);
         this.ui.showNotifications.set(false);
         this.ui.query.set('');
+        requestAnimationFrame(() => document.getElementById('page-title')?.focus({ preventScroll: true }));
       });
     if (this.user()) void this.loadData();
   }
 
   protected openMovement(kind: MovementKind = 'Saída'): void { this.ui.openMovement(kind); }
   protected notify(message: string): void { this.ui.notify(message); }
+  protected toggleNavGroup(group: NavGroupKey): void {
+    this.expandedNavGroups.update((groups) => ({ ...groups, [group]: !groups[group] }));
+  }
 
   protected async setForecastPeriod(value: string | number): Promise<void> {
     const days = Number(value);

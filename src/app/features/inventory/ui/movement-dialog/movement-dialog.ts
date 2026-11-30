@@ -5,11 +5,12 @@ import { LucideX } from '@lucide/angular';
 import { InventoryRepository } from '../../application/ports/inventory.repository';
 import { MovementKind } from '../../domain/inventory.models';
 import { toLocalDateOnly } from '../../../../shared/utils/date-only';
+import { ModalA11yDirective } from '../../../../shared/ui/modal-a11y.directive';
 
 @Component({
   selector: 'app-movement-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideX],
+  imports: [CommonModule, FormsModule, LucideX, ModalA11yDirective],
   templateUrl: './movement-dialog.html',
 })
 export class MovementDialogComponent implements OnInit {
@@ -31,6 +32,7 @@ export class MovementDialogComponent implements OnInit {
   protected readonly newLotExpiry = signal('');
   protected readonly newLotLocation = signal('');
   protected readonly saving = signal(false);
+  protected readonly error = signal('');
   private previousRequestBody = '';
   private idempotencyKey = '';
   protected readonly selectedLots = computed(() => this.lots().filter((lot) => lot.medicationId === this.medicineId()));
@@ -58,7 +60,12 @@ export class MovementDialogComponent implements OnInit {
 
   protected async submit(): Promise<void> {
     const medicine = this.medicines().find((item) => item.id === this.medicineId());
-    if (!medicine || !this.validQuantity() || this.saving()) return;
+    if (this.saving()) return;
+    if (!medicine || !this.validQuantity()) {
+      this.error.set(this.validationMessage());
+      return;
+    }
+    this.error.set('');
     this.saving.set(true);
     try {
       const requestBody = JSON.stringify({
@@ -86,9 +93,27 @@ export class MovementDialogComponent implements OnInit {
       this.saved.emit(`${this.kind} registrada${this.demoMode ? ' no modo demonstração' : ''}.`);
       this.closed.emit();
     } catch (error) {
-      this.saved.emit(error instanceof Error ? error.message : 'Não foi possível registrar a movimentação.');
+      this.error.set(error instanceof Error ? error.message : 'Não foi possível registrar a movimentação.');
     } finally {
       this.saving.set(false);
     }
+  }
+
+  protected clearError(): void { this.error.set(''); }
+
+  private validationMessage(): string {
+    if (!this.medicineId()) return 'Selecione um medicamento.';
+    if (this.quantity() === null || !Number.isInteger(this.quantity()) || Number(this.quantity()) < 1) return 'Informe uma quantidade inteira maior que zero.';
+    if (this.lotId() === 'new') {
+      if (!this.newLotCode().trim()) return 'Informe o código do lote.';
+      if (!this.newLotExpiry()) return 'Informe a validade do lote.';
+      if (this.newLotExpiry() < this.todayDate) return 'A validade do lote precisa ser hoje ou uma data futura.';
+      if (!this.newLotLocation().trim()) return 'Informe a localização do lote.';
+    }
+    const lot = this.selectedLot();
+    if (!lot) return 'Selecione um lote válido.';
+    if (this.kind === 'Saída' && lot.expiry < this.todayDate) return 'Não é permitido registrar saída de lote vencido.';
+    if (this.kind === 'Saída' && Number(this.quantity()) > lot.quantity) return 'A quantidade excede o saldo disponível neste lote.';
+    return 'Revise os dados da movimentação.';
   }
 }
