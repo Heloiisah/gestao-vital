@@ -206,6 +206,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .modal form { display: grid; gap: 13px; }.field-label { display: grid; gap: 6px; color: #52677a; font-size: calc(10px * var(--a11y-font-scale, 1)); font-weight: 600; }.field-label input,.field-label select { width: 100%; height: 36px; border: 1px solid #dfe5e9; border-radius: 5px; padding: 0 10px; outline: none; color: #31485e; background: white; font: inherit; font-size: calc(11px * var(--a11y-font-scale, 1)); }.field-label input:focus,.field-label select:focus { border-color: #7392ad; box-shadow: 0 0 0 3px #6685a21c; }.field-label input:disabled { color: #a2abb3; background: #f5f6f7; }.field-label small { color: #929da6; font-size: calc(8px * var(--a11y-font-scale, 1)); font-weight: 400; }.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 5px; }
 .toast { position: fixed; right: 22px; bottom: 20px; z-index: 30; display: flex; align-items: center; gap: 9px; max-width: min(430px, calc(100vw - 32px)); border: 1px solid #cfe4d9; border-radius: 7px; padding: 12px 15px; color: #30745c; background: #f2faf5; box-shadow: 0 8px 25px #14263d1a; font-size: calc(11px * var(--a11y-font-scale, 1)); }
 :focus-visible { outline: 3px solid #6994bc; outline-offset: 2px; }
+.app-shell #page-title:focus-visible { outline: none; }
 
 /* Visual language follows the supplied Gestão Vital dashboard reference. */
 .app-shell { background: #f7f4fc; }
