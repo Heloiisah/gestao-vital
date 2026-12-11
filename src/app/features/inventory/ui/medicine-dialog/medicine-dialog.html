@@ -1,7 +1,7 @@
 <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && closed.emit()">
   <section class="modal" appModalA11y (modalEscape)="closed.emit()" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="medicine-title" aria-describedby="medicine-note" (click)="$event.stopPropagation()">
     <div class="modal-heading"><div><span class="section-kicker">CATÁLOGO</span><h2 id="medicine-title">Novo medicamento</h2></div><button type="button" class="icon-button close-button" aria-label="Fechar" (click)="closed.emit()">×</button></div>
-    <p class="modal-note" id="medicine-note">Cadastro demonstrativo. Confirme informações e regras com a equipe da farmácia antes de usar em produção.</p>
+    <p class="modal-note" id="medicine-note">O medicamento será cadastrado na unidade pela API.</p>
     @if (error()) { <p class="login-error" id="medicine-error" role="alert">{{ error() }}</p> }
     <form [attr.aria-busy]="saving()" (ngSubmit)="submit()">
       <label class="field-label">Nome e concentração<input name="name" type="text" placeholder="Ex.: Dipirona 500 mg" [ngModel]="name()" (ngModelChange)="name.set($event)" required></label>

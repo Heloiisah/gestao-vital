@@ -2,7 +2,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
-import { DEMO_AUTH_MODE } from './auth.tokens';
 
 describe('AuthService session lifecycle', () => {
   let auth: AuthService;
@@ -10,7 +9,7 @@ describe('AuthService session lifecycle', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: DEMO_AUTH_MODE, useValue: false }],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     auth = TestBed.inject(AuthService);
     http = TestBed.inject(HttpTestingController);

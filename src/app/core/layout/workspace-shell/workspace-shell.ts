@@ -43,7 +43,8 @@ export class WorkspaceShell {
   protected readonly ui = inject(WorkspaceUiState);
   protected readonly accessibility = inject(AccessibilityPreferences);
   protected readonly user = this.auth.user;
-  protected readonly demoMode = this.auth.isDemo;
+  protected readonly alerts = this.workspace.alerts;
+  protected readonly recentAlerts = computed(() => this.alerts().slice(0, 5));
   protected readonly dataLoading = signal(false);
   protected readonly expandedNavGroups = signal<Record<NavGroupKey, boolean>>({ cadastros: true, estoque: true, consumo: true });
   private readonly routePath = signal(this.router.url);
@@ -83,7 +84,7 @@ export class WorkspaceShell {
   }
 
   private async loadData(): Promise<void> {
-    this.dataLoading.set(!this.demoMode);
+    this.dataLoading.set(true);
     const results = await Promise.allSettled([
       this.repository.load(),
       this.repository.refreshForecast(this.ui.period()),

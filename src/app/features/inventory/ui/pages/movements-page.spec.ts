@@ -25,7 +25,7 @@ describe('MovementsPage', () => {
       providers: [
         provideRouter([]),
         { provide: InventoryRepository, useValue: repository },
-        { provide: AuthService, useValue: { user: signal({ id: 'user-1', role: 'farmacia' }), isDemo: true } },
+        { provide: AuthService, useValue: { user: signal({ id: 'user-1', role: 'farmacia' }) } },
       ],
     }).compileComponents();
   });

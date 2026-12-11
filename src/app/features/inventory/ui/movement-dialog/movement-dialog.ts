@@ -17,7 +17,6 @@ export class MovementDialogComponent implements OnInit {
   private readonly repository = inject(InventoryRepository);
 
   @Input({ required: true }) kind: MovementKind = 'Saída';
-  @Input() demoMode = false;
   @Output() closed = new EventEmitter<void>();
   @Output() saved = new EventEmitter<string>();
 
@@ -90,7 +89,7 @@ export class MovementDialogComponent implements OnInit {
       } else {
         await this.repository.recordMovement({ idempotencyKey: this.idempotencyKey, medicationId: medicine.id, lotId: this.lotId(), kind: this.kind, quantity: Number(this.quantity()), reason: this.reason() });
       }
-      this.saved.emit(`${this.kind} registrada${this.demoMode ? ' no modo demonstração' : ''}.`);
+      this.saved.emit(`${this.kind} registrada com sucesso no servidor.`);
       this.closed.emit();
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'Não foi possível registrar a movimentação.');

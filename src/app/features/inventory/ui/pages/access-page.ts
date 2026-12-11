@@ -2,34 +2,31 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideCircleHelp } from '@lucide/angular';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { UserRole } from '../../../../core/auth/domain/auth.models';
 import { WorkspaceRepository } from '../../../../core/workspace/application/workspace.repository';
 import { ManagedUser, ManagedUserStatus } from '../../../../core/workspace/domain/workspace.models';
 
-@Component({ selector: 'app-access-page', standalone: true, imports: [CommonModule, FormsModule, LucideCircleHelp], templateUrl: './access-page.html' })
+@Component({ selector: 'app-access-page', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './access-page.html' })
 export class AccessPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly workspace = inject(WorkspaceRepository);
   protected readonly user = this.auth.user;
-  protected readonly demoMode = this.auth.isDemo;
   protected readonly users = this.workspace.users;
   protected readonly canManage = computed(() => this.user()?.role === 'gestao');
   protected readonly email = signal('');
   protected readonly inviteRole = signal<UserRole>('farmacia');
-  protected readonly unit = signal('Unidade central');
+  protected readonly unit = signal(this.auth.user()?.unit ?? '');
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
   protected readonly error = signal('');
   protected readonly notice = signal('');
 
   constructor() {
-    if (this.canManage() && !this.demoMode) void this.loadUsers();
+    if (this.canManage()) void this.loadUsers();
   }
 
-  protected switchRole(role: UserRole): void { this.auth.useDemoRole(role); }
   protected async logout(): Promise<void> {
     await this.auth.logout();
     void this.router.navigateByUrl('/login');

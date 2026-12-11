@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { LucideCircleHelp } from '@lucide/angular';
 import { InventoryRepository } from '../../application/ports/inventory.repository';
 import { WorkspaceUiState } from '../../../../core/layout/workspace-ui-state.service';
 import { addDaysToDateOnly, toLocalDateOnly } from '../../../../shared/utils/date-only';
 
-@Component({ selector: 'app-stock-page', standalone: true, imports: [CommonModule, LucideCircleHelp], templateUrl: './stock-page.html' })
+@Component({ selector: 'app-stock-page', standalone: true, imports: [CommonModule], templateUrl: './stock-page.html' })
 export class StockPage {
   protected readonly ui = inject(WorkspaceUiState);
   private readonly repository = inject(InventoryRepository);

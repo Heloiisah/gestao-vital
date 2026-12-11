@@ -1,7 +1,7 @@
 <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && closed.emit()">
   <section class="modal" appModalA11y (modalEscape)="closed.emit()" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="movement-title" [attr.aria-describedby]="error() ? 'movement-note movement-error' : 'movement-note'" (click)="$event.stopPropagation()">
     <div class="modal-heading"><div><span class="section-kicker">ESTOQUE</span><h2 id="movement-title">Registrar {{ kind.toLocaleLowerCase('pt-BR') }}</h2></div><button type="button" class="icon-button close-button" aria-label="Fechar" (click)="closed.emit()"><svg lucideX aria-hidden="true"></svg></button></div>
-    <p class="modal-note" id="movement-note">{{ demoMode ? 'Registro de demonstração em memória. O saldo do lote será atualizado localmente.' : 'O servidor validará saldo, validade e permissão antes de confirmar.' }}</p>
+    <p class="modal-note" id="movement-note">O servidor valida saldo, validade e permissões antes de confirmar a movimentação.</p>
     @if (error()) { <p class="login-error" id="movement-error" role="alert">{{ error() }}</p> }
     <form [attr.aria-busy]="saving()" (input)="clearError()" (change)="clearError()" (ngSubmit)="submit()">
       <label class="field-label">Medicamento

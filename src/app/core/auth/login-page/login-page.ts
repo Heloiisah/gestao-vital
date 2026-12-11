@@ -17,15 +17,6 @@ export class LoginPage {
   protected readonly password = signal('');
   protected readonly error = signal('');
   protected readonly busy = signal(false);
-  protected readonly demoMode = this.auth.isDemo;
-
-  protected fillDemoCredentials(role: 'farmacia' | 'gestao'): void {
-    if (!this.demoMode) return;
-    this.email.set(role === 'gestao' ? 'gestao@hospital.test' : 'maria@hospital.test');
-    this.password.set('demo123');
-    this.error.set('');
-  }
-
   protected async submit(): Promise<void> {
     this.error.set('');
     this.busy.set(true);

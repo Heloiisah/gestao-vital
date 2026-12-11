@@ -24,15 +24,6 @@
         <button class="login-submit" type="submit" [disabled]="busy()">{{ busy() ? 'Entrando…' : 'Entrar na plataforma' }}<span aria-hidden="true">→</span></button>
       </form>
 
-      @if (demoMode) {
-        <section class="demo-access" aria-label="Credenciais de demonstração">
-          <div class="demo-access-heading"><span class="demo-indicator"></span><div><strong>Acesso de demonstração</strong><small>Escolha um perfil para preencher o formulário</small></div></div>
-          <div class="demo-profile-row"><span><strong>Farmácia</strong><small>maria@hospital.test</small></span><button type="button" (click)="fillDemoCredentials('farmacia')">Preencher</button></div>
-          <div class="demo-profile-row"><span><strong>Gestão</strong><small>gestao@hospital.test</small></span><button type="button" (click)="fillDemoCredentials('gestao')">Preencher</button></div>
-          <p>Senha sugerida: <code>demo123</code></p>
-        </section>
-      }
-
       <footer class="login-footer"><span class="login-lock" aria-hidden="true">⌑</span><span>Acesso restrito aos usuários autorizados da unidade.</span></footer>
     </section>
   </section>

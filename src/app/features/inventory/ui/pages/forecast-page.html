@@ -1,4 +1,4 @@
-<div class="section-intro"><div><span class="section-kicker">PLANEJAMENTO</span><h2>Consumo e previsões</h2><p>Dados históricos e estimativas para apoiar o planejamento de reposição.</p></div><span class="status-badge preview">{{ demoMode ? 'Demonstração' : 'Serviço analítico' }}</span></div>
+<div class="section-intro"><div><span class="section-kicker">PLANEJAMENTO</span><h2>Consumo e previsões</h2><p>Dados históricos e estimativas para apoiar o planejamento de reposição.</p></div><span class="status-badge preview">Serviço analítico</span></div>
 @if (ui.forecastLoading()) { <app-page-skeleton variant="forecast" /> } @else {
 <section class="panel forecast-detail">
   @if (forecast(); as result) {
@@ -11,9 +11,7 @@
 </section>
 }
 <section class="section-intro"><div><span class="section-kicker">ANÁLISE DO ESTOQUE</span><h2>Médias, riscos e perfis de demanda</h2><p>Indicadores calculados a partir das saídas, dos saldos e das validades cadastradas.</p></div></section>
-@if (demoMode) {
-  <section class="panel forecast-disclaimer"><strong>Análises disponíveis com o backend.</strong><span>Entre no ambiente conectado à API para consultar os indicadores calculados com os dados da unidade.</span></section>
-} @else if (analyticsLoading()) {
+@if (analyticsLoading()) {
   <section class="panel empty-state" aria-live="polite">Calculando análises do estoque…</section>
 } @else if (analyticsError()) {
   <section class="panel forecast-disclaimer" role="alert"><strong>Não foi possível carregar as análises.</strong><span>{{ analyticsError() }}</span></section>

@@ -1,13 +1,10 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { AuthService } from '../auth/auth.service';
+import { Injectable, signal } from '@angular/core';
 import { MovementKind } from '../../features/inventory/domain/inventory.models';
 
 @Injectable({ providedIn: 'root' })
 export class WorkspaceUiState {
-  readonly demoMode = inject(AuthService).isDemo;
   readonly query = signal('');
   readonly period = signal(30);
-  readonly showDemoNotice = signal(true);
   readonly showNotifications = signal(false);
   readonly showHelpGuide = signal(false);
   readonly showAccessibilityMenu = signal(false);
