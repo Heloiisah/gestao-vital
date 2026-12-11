@@ -41,9 +41,9 @@ export class AccessPage {
     this.error.set('');
     this.notice.set('');
     try {
-      await this.workspace.inviteUser({ email: this.email(), role: this.inviteRole(), unit: this.unit() });
+      const token = await this.workspace.inviteUser({ email: this.email(), role: this.inviteRole(), unit: this.unit() });
       this.email.set('');
-      this.notice.set('Convite enviado.');
+      this.notice.set(token ? `Convite criado. Compartilhe este link com a pessoa convidada: ${location.origin}/ativar-convite?token=${encodeURIComponent(token)}` : 'Convite criado.');
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'Não foi possível enviar o convite.');
     } finally { this.saving.set(false); }

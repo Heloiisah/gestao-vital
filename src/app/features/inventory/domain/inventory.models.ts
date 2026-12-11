@@ -88,3 +88,64 @@ export interface Forecast {
   note: string | null;
 }
 
+export interface ConsumptionAnalytics {
+  medicationId: string;
+  medicine: string;
+  unit: string;
+  currentStock: number;
+  minimumStock: number;
+  usableStock: number;
+  historyDays: number;
+  historyWeeks: number;
+  historicalDailyAverage: number | null;
+  historicalWeeklyAverage: number | null;
+  predictedDailyAverage: number | null;
+  predictedWeeklyAverage: number | null;
+  predicted30DayConsumption: number | null;
+  daysUntilMinimumStock: number | null;
+  stockRisk: string;
+  enoughData: boolean;
+  demandProfile: string | null;
+}
+
+export interface MovementAnomaly {
+  medicationId: string;
+  medicine: string;
+  weekStarting: string;
+  units: number;
+  pValue: number;
+  severity: string;
+}
+
+export interface ExpiryRisk {
+  medicationId: string;
+  medicine: string;
+  lotId: string;
+  lotCode: string;
+  expiry: string;
+  daysUntilExpiry: number;
+  currentQuantity: number;
+  projectedRemainingAtExpiry: number;
+  severity: string;
+}
+
+export interface DemandProfile {
+  medicationId: string;
+  medicine: string;
+  profile: string;
+  averageWeeklyUnits: number;
+  demandVariability: number;
+  cluster: number;
+}
+
+export interface InventoryAnalytics {
+  generatedAt: string;
+  historyDays: number;
+  includesSyntheticHistory: boolean;
+  expiryRiskDataSufficient: boolean;
+  consumption: ConsumptionAnalytics[];
+  anomalies: MovementAnomaly[];
+  expiryRisks: ExpiryRisk[];
+  demandProfiles: DemandProfile[];
+}
+

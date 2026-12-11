@@ -87,12 +87,13 @@ export class HttpWorkspaceRepository extends WorkspaceRepository {
     }
   }
 
-  async inviteUser(input: InviteUserInput): Promise<void> {
+  async inviteUser(input: InviteUserInput): Promise<string | null> {
     try {
-      await firstValueFrom(this.http.post(`${this.baseUrl}/usuarios`, {
+      const response = await firstValueFrom(this.http.post<{ conviteToken: string }>(`${this.baseUrl}/usuarios`, {
         email: input.email.trim(), papel: input.role, unidade: input.unit.trim(),
       }));
       await this.loadUsers();
+      return response.conviteToken;
     } catch (error) {
       throw this.toUserError(error, 'Não foi possível convidar o usuário.');
     }

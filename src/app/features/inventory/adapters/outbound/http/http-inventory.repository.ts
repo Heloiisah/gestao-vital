@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, Signal, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../../../environments/environment';
-import { CreateMedicineInput, Forecast, Medicine, Movement, MovementPage, MovementSearch, ReceiveLotInput, RecordMovementInput, StockLot } from '../../../domain/inventory.models';
+import { CreateMedicineInput, Forecast, InventoryAnalytics, Medicine, Movement, MovementPage, MovementSearch, ReceiveLotInput, RecordMovementInput, StockLot } from '../../../domain/inventory.models';
 import { InventoryRepository } from '../../../application/ports/inventory.repository';
 import { addDaysToDateOnly, toLocalDateOnly } from '../../../../../shared/utils/date-only';
 
@@ -30,6 +30,21 @@ interface ApiForecast {
   consumoPrevisto: number | null; unidade: string; confianca: number | null;
   dadosSuficientes: boolean; metodo: string | null; observacao: string | null;
 }
+interface ApiConsumptionAnalytics {
+  medicamentoId: string; medicamento: string; unidade: string; estoqueAtual: number; estoqueMinimo: number;
+  estoqueUtilizavel: number; diasHistorico: number; semanasHistorico: number;
+  mediaDiariaHistorica: number | null; mediaSemanalHistorica: number | null;
+  mediaDiariaPrevista: number | null; mediaSemanalPrevista: number | null;
+  consumoPrevisto30Dias: number | null; diasAteEstoqueMinimo: number | null;
+  riscoEstoque: string; dadosSuficientes: boolean; perfilDemanda: string | null;
+}
+interface ApiInventoryAnalytics {
+  geradoEm: string; diasHistorico: number; incluiHistoricoSintetico: boolean; riscosValidadeAvaliaveis: boolean;
+  consumo: ApiConsumptionAnalytics[];
+  anomalias: Array<{ medicamentoId: string; medicamento: string; semanaIniciando: string; unidades: number; valorP: number; severidade: string }>;
+  riscosDeValidade: Array<{ medicamentoId: string; medicamento: string; loteId: string; codigoLote: string; validade: string; diasAteValidade: number; quantidadeAtual: number; saldoProjetadoNaValidade: number; severidade: string }>;
+  perfisDemanda: Array<{ medicamentoId: string; medicamento: string; perfil: string; mediaSemanal: number; variabilidadeDemanda: number; grupo: number }>;
+}
 function listFrom<T>(value: T[] | { itens: T[] }): T[] {
   return Array.isArray(value) ? value : value.itens;
 }
@@ -41,11 +56,13 @@ export class HttpInventoryRepository extends InventoryRepository {
   private readonly lotState = signal<StockLot[]>([]);
   private readonly movementState = signal<Movement[]>([]);
   private readonly forecastState = signal<Forecast[]>([]);
+  private readonly analyticsState = signal<InventoryAnalytics | null>(null);
 
   readonly medicines: Signal<Medicine[]> = this.medicineState.asReadonly();
   readonly lots: Signal<StockLot[]> = this.lotState.asReadonly();
   readonly movements: Signal<Movement[]> = this.movementState.asReadonly();
   readonly forecasts: Signal<Forecast[]> = this.forecastState.asReadonly();
+  readonly analytics: Signal<InventoryAnalytics | null> = this.analyticsState.asReadonly();
 
   constructor(private readonly http: HttpClient) { super(); }
 
@@ -83,6 +100,43 @@ export class HttpInventoryRepository extends InventoryRepository {
       })));
     } catch (error) {
       throw this.toUserError(error, 'Não foi possível carregar as previsões.');
+    }
+  }
+
+  async refreshAnalytics(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.http.get<ApiInventoryAnalytics>(`${this.baseUrl}/analises/estoque`));
+      this.analyticsState.set({
+        generatedAt: response.geradoEm,
+        historyDays: response.diasHistorico,
+        includesSyntheticHistory: response.incluiHistoricoSintetico,
+        expiryRiskDataSufficient: response.riscosValidadeAvaliaveis,
+        consumption: response.consumo.map((item) => ({
+          medicationId: item.medicamentoId, medicine: item.medicamento, unit: item.unidade,
+          currentStock: item.estoqueAtual, minimumStock: item.estoqueMinimo, usableStock: item.estoqueUtilizavel,
+          historyDays: item.diasHistorico, historyWeeks: item.semanasHistorico,
+          historicalDailyAverage: item.mediaDiariaHistorica, historicalWeeklyAverage: item.mediaSemanalHistorica,
+          predictedDailyAverage: item.mediaDiariaPrevista, predictedWeeklyAverage: item.mediaSemanalPrevista,
+          predicted30DayConsumption: item.consumoPrevisto30Dias, daysUntilMinimumStock: item.diasAteEstoqueMinimo,
+          stockRisk: item.riscoEstoque, enoughData: item.dadosSuficientes, demandProfile: item.perfilDemanda,
+        })),
+        anomalies: response.anomalias.map((item) => ({
+          medicationId: item.medicamentoId, medicine: item.medicamento, weekStarting: item.semanaIniciando,
+          units: item.unidades, pValue: item.valorP, severity: item.severidade,
+        })),
+        expiryRisks: response.riscosDeValidade.map((item) => ({
+          medicationId: item.medicamentoId, medicine: item.medicamento, lotId: item.loteId,
+          lotCode: item.codigoLote, expiry: item.validade, daysUntilExpiry: item.diasAteValidade,
+          currentQuantity: item.quantidadeAtual, projectedRemainingAtExpiry: item.saldoProjetadoNaValidade,
+          severity: item.severidade,
+        })),
+        demandProfiles: response.perfisDemanda.map((item) => ({
+          medicationId: item.medicamentoId, medicine: item.medicamento, profile: item.perfil,
+          averageWeeklyUnits: item.mediaSemanal, demandVariability: item.variabilidadeDemanda, cluster: item.grupo,
+        })),
+      });
+    } catch (error) {
+      throw this.toUserError(error, 'Não foi possível carregar as análises do estoque.');
     }
   }
 

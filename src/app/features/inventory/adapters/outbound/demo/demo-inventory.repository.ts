@@ -1,5 +1,5 @@
 import { Signal, signal } from '@angular/core';
-import { CreateMedicineInput, Forecast, Medicine, Movement, MovementPage, MovementSearch, ReceiveLotInput, RecordMovementInput, StockLot } from '../../../domain/inventory.models';
+import { CreateMedicineInput, Forecast, InventoryAnalytics, Medicine, Movement, MovementPage, MovementSearch, ReceiveLotInput, RecordMovementInput, StockLot } from '../../../domain/inventory.models';
 import { InventoryRepository } from '../../../application/ports/inventory.repository';
 import { addDaysToDateOnly, localDateOnlyFromInstant, toLocalDateOnly } from '../../../../../shared/utils/date-only';
 
@@ -37,12 +37,15 @@ export class DemoInventoryRepository extends InventoryRepository {
   readonly lots: Signal<StockLot[]> = this.lotState.asReadonly();
   readonly movements: Signal<Movement[]> = this.movementState.asReadonly();
   readonly forecasts: Signal<Forecast[]> = this.forecastState.asReadonly();
+  readonly analytics: Signal<InventoryAnalytics | null> = signal<InventoryAnalytics | null>(null).asReadonly();
 
   async load(): Promise<void> {}
 
   async refreshForecast(days: number): Promise<void> {
     this.forecastState.update((items) => items.map((item) => ({ ...item, horizonDays: days, generatedAt: new Date().toISOString() })));
   }
+
+  async refreshAnalytics(): Promise<void> {}
 
   async recordMovement(input: RecordMovementInput): Promise<void> {
     const medicine = this.medicineState().find((item) => item.id === input.medicationId);

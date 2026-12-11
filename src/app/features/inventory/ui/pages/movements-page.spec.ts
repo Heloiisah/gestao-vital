@@ -9,8 +9,8 @@ import { MovementsPage } from './movements-page';
 describe('MovementsPage', () => {
   const queries: MovementSearch[] = [];
   const repository = {
-    medicines: signal([]), lots: signal([]), movements: signal([]), forecasts: signal([]),
-    load: async () => {}, refreshForecast: async () => {}, recordMovement: async () => {},
+    medicines: signal([]), lots: signal([]), movements: signal([]), forecasts: signal([]), analytics: signal(null),
+    load: async () => {}, refreshForecast: async () => {}, refreshAnalytics: async () => {}, recordMovement: async () => {},
     searchMovements: async (query: MovementSearch) => {
       queries.push(query);
       return { items: [], page: query.page, pageSize: query.pageSize, totalItems: 45, totalPages: 3 };

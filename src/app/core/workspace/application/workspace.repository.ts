@@ -9,7 +9,7 @@ export abstract class WorkspaceRepository {
   abstract loadDashboard(days: number): Promise<void>;
   abstract loadAlerts(): Promise<void>;
   abstract loadUsers(): Promise<void>;
-  abstract inviteUser(input: InviteUserInput): Promise<void>;
+  abstract inviteUser(input: InviteUserInput): Promise<string | null>;
   abstract updateUserRole(userId: string, role: UserRole): Promise<void>;
   abstract setUserStatus(userId: string, status: ManagedUserStatus): Promise<void>;
 }

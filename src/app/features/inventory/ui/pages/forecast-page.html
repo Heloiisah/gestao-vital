@@ -2,11 +2,39 @@
 @if (ui.forecastLoading()) { <app-page-skeleton variant="forecast" /> } @else {
 <section class="panel forecast-detail">
   @if (forecast(); as result) {
-    <div class="forecast-detail-head"><div><span class="section-kicker">HORIZONTE · {{ result.horizonDays }} DIAS</span><h2>{{ result.enoughData && result.predictedConsumption !== null ? (result.predictedConsumption | number) + ' ' + result.unit : 'Previsão indisponível' }}</h2><p>Atualizado {{ result.generatedAt | date:'dd/MM/yyyy HH:mm' }} · {{ result.medicine }}</p></div><span class="metric-icon blue"><svg lucideChartNoAxesCombined aria-hidden="true"></svg></span></div>
+    <div class="forecast-detail-head"><div><span class="section-kicker">HORIZONTE · {{ result.horizonDays }} DIAS</span><h2>{{ result.enoughData && result.predictedConsumption !== null ? (result.predictedConsumption | number:'1.0-0') + ' ' + result.unit : 'Previsão indisponível' }}</h2><p>Atualizado {{ result.generatedAt | date:'dd/MM/yyyy HH:mm' }} · {{ result.medicine }}</p></div><span class="metric-icon blue"><svg lucideChartNoAxesCombined aria-hidden="true"></svg></span></div>
     @if (result.enoughData && result.predictedConsumption !== null) {
-      <div class="forecast-disclaimer"><strong>Estimativa disponível</strong><span>A previsão de {{ result.predictedConsumption | number }} {{ result.unit }} cobre os próximos {{ result.horizonDays }} dias. Método: {{ result.method ?? 'não informado' }}.</span></div>
+      <div class="forecast-disclaimer"><strong>Estimativa disponível</strong><span>A previsão de {{ result.predictedConsumption | number:'1.0-0' }} {{ result.unit }} cobre os próximos {{ result.horizonDays }} dias. Método: {{ result.method ?? 'não informado' }}.</span></div>
     } @else { <div class="forecast-disclaimer"><strong>Dados insuficientes para uma estimativa confiável.</strong><span>{{ result.note ?? 'Registre histórico de consumo e tente novamente mais tarde.' }}</span></div> }
     <div class="forecast-disclaimer"><strong>Origem da informação</strong><span>Confiança: {{ result.confidence === null ? 'não informada' : (result.confidence | percent) }}. Use a estimativa para planejamento de estoque; ela não substitui decisões clínicas.</span></div>
   } @else { <div class="forecast-disclaimer"><strong>Nenhuma previsão disponível.</strong><span>O backend ainda não retornou estimativas para este período.</span></div> }
 </section>
+}
+<section class="section-intro"><div><span class="section-kicker">ANÁLISE DO ESTOQUE</span><h2>Médias, riscos e perfis de demanda</h2><p>Indicadores calculados a partir das saídas, dos saldos e das validades cadastradas.</p></div></section>
+@if (demoMode) {
+  <section class="panel forecast-disclaimer"><strong>Análises disponíveis com o backend.</strong><span>Entre no ambiente conectado à API para consultar os indicadores calculados com os dados da unidade.</span></section>
+} @else if (analyticsLoading()) {
+  <section class="panel empty-state" aria-live="polite">Calculando análises do estoque…</section>
+} @else if (analyticsError()) {
+  <section class="panel forecast-disclaimer" role="alert"><strong>Não foi possível carregar as análises.</strong><span>{{ analyticsError() }}</span></section>
+} @else if (analytics(); as report) {
+  @if (report.includesSyntheticHistory) {
+    <section class="panel forecast-disclaimer"><strong>O histórico inclui movimentações sintéticas.</strong><span>As médias e os alertas ainda são experimentais até serem comparados com saídas reais registradas pela unidade.</span></section>
+  }
+  <section class="panel data-panel analytics-panel">
+    <div class="panel-heading"><div><div class="panel-title"><h2>Consumo observado e estimado por ML.NET SSA</h2></div><p>Histórico de {{ report.historyDays }} dias · estimativa média dos próximos 28 dias</p></div><span class="record-count">Atualizado {{ report.generatedAt | date:'dd/MM/yyyy HH:mm' }}</span></div>
+    <div class="table-scroll"><table><caption class="visually-hidden">Médias e projeções de consumo por medicamento</caption><thead><tr><th scope="col">Medicamento</th><th scope="col">Média diária observada</th><th scope="col">Média semanal observada</th><th scope="col">Média diária prevista</th><th scope="col">Média semanal prevista</th><th scope="col">Dias até o mínimo</th><th scope="col">Risco</th></tr></thead><tbody>
+      @for (item of report.consumption; track item.medicationId) {
+        <tr><td class="cell-primary">{{ item.medicine }}<small class="analytics-subtitle">{{ item.historyWeeks }} semanas · {{ item.demandProfile ?? 'perfil indisponível' }}</small></td><td>{{ item.historicalDailyAverage === null ? '—' : (item.historicalDailyAverage | number:'1.0-2') }} {{ item.unit }}</td><td>{{ item.historicalWeeklyAverage === null ? '—' : (item.historicalWeeklyAverage | number:'1.0-2') }} {{ item.unit }}</td><td>{{ item.predictedDailyAverage === null ? '—' : (item.predictedDailyAverage | number:'1.0-2') }} {{ item.unit }}</td><td>{{ item.predictedWeeklyAverage === null ? '—' : (item.predictedWeeklyAverage | number:'1.0-2') }} {{ item.unit }}</td><td>{{ item.daysUntilMinimumStock === null ? (item.enoughData ? 'Não previsto no horizonte' : '—') : item.daysUntilMinimumStock }}</td><td>{{ item.stockRisk }}</td></tr>
+      } @empty { <tr><td colspan="7" class="empty-state">Nenhum medicamento encontrado para esta unidade.</td></tr> }
+    </tbody></table></div>
+  </section>
+  <section class="analytics-grid">
+    <article class="panel data-panel"><div class="panel-heading"><div><div class="panel-title"><h2>Saídas fora do padrão</h2></div><p>Picos nas últimas 13 semanas · exige 26 semanas de histórico por medicamento</p></div><span class="record-count">{{ report.anomalies.length }} alertas</span></div><div class="table-scroll"><table><thead><tr><th>Medicamento</th><th>Semana</th><th>Unidades</th><th>Nível</th></tr></thead><tbody>
+      @for (item of report.anomalies; track item.medicationId + item.weekStarting) { <tr><td class="cell-primary">{{ item.medicine }}</td><td>{{ formatDateOnly(item.weekStarting) }}</td><td>{{ item.units | number:'1.0-0' }}</td><td>{{ item.severity }}</td></tr> } @empty { <tr><td colspan="4" class="empty-state">Nenhum pico foi detectado neste período.</td></tr> }
+    </tbody></table></div></article>
+    <article class="panel data-panel"><div class="panel-heading"><div><div class="panel-title"><h2>Lotes com risco de vencimento</h2></div><p>{{ report.expiryRiskDataSufficient ? 'Saldo estimado que pode restar na validade' : 'Alguns lotes não têm histórico suficiente para estimar o risco' }}</p></div><span class="record-count">{{ report.expiryRisks.length }} lotes</span></div><div class="table-scroll"><table><thead><tr><th>Medicamento / lote</th><th>Validade</th><th>Saldo atual</th><th>Saldo projetado</th></tr></thead><tbody>
+      @for (item of report.expiryRisks; track item.lotId) { <tr><td class="cell-primary">{{ item.medicine }}<small class="analytics-subtitle">{{ item.lotCode }}</small></td><td>{{ formatDateOnly(item.expiry) }}</td><td>{{ item.currentQuantity }}</td><td>{{ item.projectedRemainingAtExpiry | number:'1.0-1' }} <span class="analytics-risk">{{ item.severity }}</span></td></tr> } @empty { <tr><td colspan="4" class="empty-state">{{ report.expiryRiskDataSufficient ? 'Nenhum lote apresenta saldo projetado na validade.' : 'Risco não calculado: registre mais histórico de saídas.' }}</td></tr> }
+    </tbody></table></div></article>
+  </section>
 }

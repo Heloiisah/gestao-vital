@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  useDemoData: true,
+  useDemoData: false,
   apiBaseUrl: '/api/v1',
 };

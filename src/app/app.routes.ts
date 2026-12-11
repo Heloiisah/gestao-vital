@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authenticatedGuard, guestGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
+  { path: 'ativar-convite', loadComponent: () => import('./core/auth/activate-invite-page/activate-invite-page').then((page) => page.ActivateInvitePage) },
   { path: 'login', loadComponent: () => import('./core/auth/login-page/login-page').then((page) => page.LoginPage), canActivate: [guestGuard] },
   {
     path: '', loadComponent: () => import('./core/layout/workspace-shell/workspace-shell').then((layout) => layout.WorkspaceShell), canActivate: [authenticatedGuard], children: [

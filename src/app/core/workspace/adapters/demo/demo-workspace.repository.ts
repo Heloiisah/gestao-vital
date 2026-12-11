@@ -42,7 +42,7 @@ export class DemoWorkspaceRepository extends WorkspaceRepository {
   async loadAlerts(): Promise<void> {}
   async loadUsers(): Promise<void> {}
 
-  async inviteUser(input: InviteUserInput): Promise<void> {
+  async inviteUser(input: InviteUserInput): Promise<string | null> {
     const email = input.email.trim().toLocaleLowerCase('pt-BR');
     if (!email.includes('@')) throw new Error('Informe um e-mail válido.');
     if (!input.unit.trim()) throw new Error('Informe a unidade de acesso.');
@@ -51,6 +51,7 @@ export class DemoWorkspaceRepository extends WorkspaceRepository {
       id: `invite-${Date.now()}`, name: email.split('@')[0], email, role: input.role,
       unit: input.unit.trim(), status: 'invited',
     }]);
+    return null;
   }
 
   async updateUserRole(userId: string, role: UserRole): Promise<void> {
