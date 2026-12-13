@@ -28,7 +28,6 @@ export class AccessibilityPreferences {
   readonly underlineLinks = signal(this.settings().underlineLinks);
   readonly textSpacing = signal(this.settings().textSpacing);
   readonly reducedMotion = signal(this.settings().reducedMotion);
-  readonly speaking = signal(false);
 
   setFontScale(value: 90 | 100 | 120): void { this.update({ fontScale: value }); }
   setContrastLevel(value: AccessibilitySettings['contrastLevel']): void { this.update({ contrastLevel: value }); }
@@ -71,21 +70,5 @@ export class AccessibilityPreferences {
   private persist(): void {
     try { localStorage.setItem(this.storageKey, JSON.stringify(this.settings())); }
     catch { /* Preferences remain active for this page view. */ }
-  }
-
-  toggleReadAloud(text: string): boolean {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text.trim()) return false;
-    if (this.speaking() || window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-      this.speaking.set(false);
-      return true;
-    }
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
-    utterance.onend = () => this.speaking.set(false);
-    utterance.onerror = () => this.speaking.set(false);
-    this.speaking.set(true);
-    window.speechSynthesis.speak(utterance);
-    return true;
   }
 }

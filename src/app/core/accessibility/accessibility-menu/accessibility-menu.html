@@ -37,10 +37,6 @@
       <label class="accessibility-toggle"><span>Destacar links</span><input type="checkbox" [checked]="preferences.underlineLinks()" (change)="preferences.setUnderlineLinks($any($event.target).checked)"><i aria-hidden="true"></i></label>
     </div>
 
-    <div class="accessibility-read-aloud">
-      <span>Leitura em voz alta</span>
-      <button type="button" [attr.aria-pressed]="preferences.speaking()" [attr.aria-label]="preferences.speaking() ? 'Interromper leitura em voz alta' : 'Ler o conteúdo principal em voz alta'" (click)="toggleReadAloud()"><span aria-hidden="true">{{ preferences.speaking() ? '■' : '▶' }}</span></button>
-    </div>
     @if (message()) { <p class="accessibility-message" role="status" aria-live="polite">{{ message() }}</p> }
   </div>
 

@@ -15,15 +15,6 @@ export class AccessibilityMenu {
   protected readonly preferences = inject(AccessibilityPreferences);
   protected readonly message = signal('');
 
-  protected toggleReadAloud(): void {
-    const text = document.getElementById('main-content')?.innerText ?? '';
-    if (!this.preferences.toggleReadAloud(text)) {
-      this.message.set('A leitura em voz alta não está disponível neste navegador.');
-    } else {
-      this.message.set(this.preferences.speaking() ? 'Leitura em voz alta iniciada.' : 'Leitura em voz alta interrompida.');
-    }
-  }
-
   protected reset(): void {
     this.preferences.reset();
     this.message.set('Preferências restauradas.');
