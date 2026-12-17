@@ -6,7 +6,7 @@
     @if (result.enoughData && result.predictedConsumption !== null) {
       <div class="forecast-disclaimer"><strong>Estimativa disponível</strong><span>A previsão de {{ result.predictedConsumption | number:'1.0-0' }} {{ result.unit }} cobre os próximos {{ result.horizonDays }} dias. Método: {{ result.method ?? 'não informado' }}.</span></div>
     } @else { <div class="forecast-disclaimer"><strong>Dados insuficientes para uma estimativa confiável.</strong><span>{{ result.note ?? 'Registre histórico de consumo e tente novamente mais tarde.' }}</span></div> }
-    <div class="forecast-disclaimer"><strong>Origem da informação</strong><span>Confiança: {{ result.confidence === null ? 'não informada' : (result.confidence | percent) }}. Use a estimativa para planejamento de estoque; ela não substitui decisões clínicas.</span></div>
+      <div class="forecast-disclaimer"><strong>Origem da informação</strong><span>Confiabilidade estimada: {{ result.confidence === null ? 'não informada' : (result.confidence | percent) }}. Use a estimativa para planejamento de estoque; ela não substitui decisões clínicas.</span></div>
   } @else { <div class="forecast-disclaimer"><strong>Nenhuma previsão disponível.</strong><span>O backend ainda não retornou estimativas para este período.</span></div> }
 </section>
 }
