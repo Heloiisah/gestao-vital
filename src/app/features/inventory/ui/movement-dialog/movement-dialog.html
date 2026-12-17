@@ -14,7 +14,7 @@
         <label class="field-label">Quantidade<input name="quantity" type="number" min="1" step="1" [ngModel]="quantity()" (ngModelChange)="quantity.set($event)" required></label>
       </div>
       <label class="field-label">Lote
-        <select name="lot" [ngModel]="lotId()" (ngModelChange)="lotId.set($event)" required>
+        <select name="lot" [ngModel]="lotId()" (ngModelChange)="changeLot($event)" required>
           <option value="">Selecione um lote</option>
           @for (lot of selectedLots(); track lot.id) { <option [value]="lot.id" [disabled]="kind === 'Saída' && lot.expiry < todayDate">{{ lot.lot }} · {{ lot.quantity }} un. · vence {{ lot.expiry | date:'dd/MM/yyyy' }}</option> }
           @if (kind === 'Entrada') { <option value="new">＋ Cadastrar lote recebido</option> }
@@ -22,7 +22,14 @@
       </label>
       @if (lotId() === 'new') {
         <div class="field-grid"><label class="field-label">Código do lote<input name="newLotCode" [ngModel]="newLotCode()" (ngModelChange)="newLotCode.set($event)" required></label><label class="field-label">Validade<input name="newLotExpiry" type="date" [min]="todayDate" [ngModel]="newLotExpiry()" (ngModelChange)="newLotExpiry.set($event)" required></label></div>
-        <label class="field-label">Localização<input name="newLotLocation" [ngModel]="newLotLocation()" (ngModelChange)="newLotLocation.set($event)" required></label>
+        <label class="field-label">Localização
+          <select name="newLotLocation" [ngModel]="locationChoice()" (ngModelChange)="changeLocation($event)" required>
+            <option value="">Selecione uma localização</option>
+            @for (location of locations(); track location) { <option [value]="location">{{ location }}</option> }
+            <option [value]="newLocationOption">＋ Cadastrar nova localização</option>
+          </select>
+        </label>
+        @if (locationChoice() === newLocationOption) { <label class="field-label">Nome da localização<input name="newLocationName" [ngModel]="newLocationName()" (ngModelChange)="newLocationName.set($event)" placeholder="Ex.: Prateleira A1" required></label> }
       } @else if (selectedLot(); as lot) { <small class="lot-balance">Saldo deste lote: {{ lot.quantity }} unidades · validade {{ lot.expiry | date:'dd/MM/yyyy' }}</small> }
       <label class="field-label">Motivo<input name="reason" [ngModel]="reason()" (ngModelChange)="reason.set($event)" required></label>
       <div class="modal-actions"><button type="button" class="button button-secondary" (click)="closed.emit()">Cancelar</button><button class="button button-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Confirmar movimentação' }}</button></div>

@@ -29,18 +29,25 @@ export class MovementDialogComponent implements OnInit {
   protected readonly reason = signal('Dispensação');
   protected readonly newLotCode = signal('');
   protected readonly newLotExpiry = signal('');
-  protected readonly newLotLocation = signal('');
+  protected readonly locationChoice = signal('');
+  protected readonly newLocationName = signal('');
   protected readonly saving = signal(false);
   protected readonly error = signal('');
+  protected readonly newLocationOption = '__new_location__';
   private previousRequestBody = '';
   private idempotencyKey = '';
   protected readonly selectedLots = computed(() => this.lots().filter((lot) => lot.medicationId === this.medicineId()));
   protected readonly selectedLot = computed(() => this.lots().find((lot) => lot.id === this.lotId()) ?? null);
+  protected readonly locations = computed(() => [...new Set(this.lots().map((lot) => lot.location.trim()).filter(Boolean))]
+    .sort((first, second) => first.localeCompare(second, 'pt-BR')));
+  protected readonly selectedLocation = computed(() => this.locationChoice() === this.newLocationOption
+    ? this.newLocationName().trim()
+    : this.locationChoice());
   protected readonly validQuantity = computed(() => {
     const value = this.quantity();
     if (value === null || !Number.isInteger(value) || value < 1) return false;
     if (this.lotId() === 'new') return this.kind === 'Entrada' && !!this.newLotCode().trim() &&
-      !!this.newLotLocation().trim() && !!this.newLotExpiry() && this.newLotExpiry() >= this.todayDate;
+      !!this.selectedLocation() && !!this.newLotExpiry() && this.newLotExpiry() >= this.todayDate;
     const lot = this.selectedLot();
     return !!lot && (this.kind === 'Entrada' || (value <= lot.quantity && lot.expiry >= this.todayDate));
   });
@@ -57,6 +64,21 @@ export class MovementDialogComponent implements OnInit {
     this.lotId.set(this.lots().find((lot) => lot.medicationId === id)?.id ?? '');
   }
 
+  protected changeLot(id: string): void {
+    this.lotId.set(id);
+    if (id === 'new') {
+      this.newLocationName.set('');
+      this.locationChoice.set(this.locations()[0] ?? this.newLocationOption);
+    } else {
+      this.locationChoice.set('');
+    }
+  }
+
+  protected changeLocation(value: string): void {
+    this.locationChoice.set(value);
+    if (value !== this.newLocationOption) this.newLocationName.set('');
+  }
+
   protected async submit(): Promise<void> {
     const medicine = this.medicines().find((item) => item.id === this.medicineId());
     if (this.saving()) return;
@@ -70,7 +92,7 @@ export class MovementDialogComponent implements OnInit {
       const requestBody = JSON.stringify({
         medicationId: medicine.id, kind: this.kind, lotId: this.lotId(),
         quantity: this.quantity(), reason: this.reason(), code: this.newLotCode(),
-        expiry: this.newLotExpiry(), location: this.newLotLocation(),
+        expiry: this.newLotExpiry(), location: this.selectedLocation(),
       });
       if (requestBody !== this.previousRequestBody) {
         this.previousRequestBody = requestBody;
@@ -82,7 +104,7 @@ export class MovementDialogComponent implements OnInit {
           medicationId: medicine.id,
           code: this.newLotCode(),
           expiry: this.newLotExpiry(),
-          location: this.newLotLocation(),
+          location: this.selectedLocation(),
           quantity: Number(this.quantity()),
           reason: this.reason(),
         });
@@ -107,7 +129,7 @@ export class MovementDialogComponent implements OnInit {
       if (!this.newLotCode().trim()) return 'Informe o código do lote.';
       if (!this.newLotExpiry()) return 'Informe a validade do lote.';
       if (this.newLotExpiry() < this.todayDate) return 'A validade do lote precisa ser hoje ou uma data futura.';
-      if (!this.newLotLocation().trim()) return 'Informe a localização do lote.';
+      if (!this.selectedLocation()) return 'Selecione ou informe a localização do lote.';
     }
     const lot = this.selectedLot();
     if (!lot) return 'Selecione um lote válido.';
